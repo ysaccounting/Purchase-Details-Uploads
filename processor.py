@@ -724,6 +724,13 @@ def write_sheet(wb, name, dataframe, styled=True):
 # Core transformation
 # ---------------------------------------------------------------------------
 
+
+def strip_parking(venue):
+    """Map a parking-lot venue to its main venue, e.g. 'Fenway Park Parking Lots' -> 'Fenway Park'."""
+    if not isinstance(venue, str):
+        return venue
+    return re.sub(r"\s*Parking(\s+Lots?)?\s*$", "", venue.strip(), flags=re.IGNORECASE).strip()
+
 def apply_vendor_replacements(df):
     df["Vendor"] = df["Vendor"].replace("Box Office", "Default Vendor")
     df["Vendor"] = df["Vendor"].replace("Live Nation Flex", "Concert Seasons")
@@ -859,7 +866,7 @@ def build_all_query(df_raw):
             return row["Vendor"]
         if row["Team/Performer"] in MAJOR_LEAGUE_TEAMS:
             return row["Team/Performer"]
-        return row["Venue"]
+        return strip_parking(row["Venue"])
     df["Vendor"] = df.apply(resolve_tm_am, axis=1)
 
     # Concert Extras always → Live Nation Extras (handled by apply_vendor_replacements below),
@@ -883,7 +890,7 @@ def build_all_query(df_raw):
                          "Radio City Music Hall", "Beacon Theatre - New York"]
     sports_mask = df["Vendor"] == "Sports Extras"
     df.loc[sports_mask, "Vendor"] = df.loc[sports_mask].apply(
-        lambda r: "Madison Square Garden" if r["Venue"] in sports_msg_venues else r["Venue"], axis=1)
+        lambda r: "Madison Square Garden" if r["Venue"] in sports_msg_venues else strip_parking(r["Venue"]), axis=1)
 
     # Ticket Guy broadway box office
     def ticket_guy_vendor(row):
@@ -916,7 +923,7 @@ def build_all_query(df_raw):
     # MLB / Tickets.com
     df["MLB?"] = df["Team/Performer"].apply(lambda x: "Yes" if x in MLB_TEAMS else "No")
     df["Vendor"] = df.apply(
-        lambda r: (r["Venue"] if r["MLB?"] == "No" else r["Team/Performer"]) if r["Vendor"] == "Tickets.com" else r["Vendor"], axis=1)
+        lambda r: (strip_parking(r["Venue"]) if r["MLB?"] == "No" else r["Team/Performer"]) if r["Vendor"] == "Tickets.com" else r["Vendor"], axis=1)
     df = df.drop(columns=["Venue", "MLB?"])
 
     # Proper case
@@ -1010,7 +1017,7 @@ def build_summary_query(df_raw):
             return row["Vendor"]
         if row["Team/Performer"] in MAJOR_LEAGUE_TEAMS:
             return row["Team/Performer"]
-        return row["Venue"]
+        return strip_parking(row["Venue"])
     s["Vendor"] = s.apply(resolve_tm_am_s, axis=1)
 
     # Concert Extras always → Live Nation Extras (via apply_vendor_replacements below),
@@ -1030,7 +1037,7 @@ def build_summary_query(df_raw):
     s["Vendor"] = s["Vendor"].str.replace("FrontGate Tickets", "Front Gate Tickets", regex=False)
     s["MLB?"] = s["Team/Performer"].apply(lambda x: "Yes" if x in MLB_TEAMS else "No")
     s["Vendor"] = s.apply(
-        lambda r: (r["Venue"] if r["MLB?"] == "No" else r["Team/Performer"]) if r["Vendor"] == "Tickets.com" else r["Vendor"], axis=1)
+        lambda r: (strip_parking(r["Venue"]) if r["MLB?"] == "No" else r["Team/Performer"]) if r["Vendor"] == "Tickets.com" else r["Vendor"], axis=1)
 
     grp = s.groupby(["Company", "PO Created", "Account", "Vendor", "Team/Performer"],
                     as_index=False, dropna=False).agg(Total_Cost=("Total Cost", "sum"), Qty=("Qty", "sum"))
