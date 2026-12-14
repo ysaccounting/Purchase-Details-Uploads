@@ -241,6 +241,8 @@ CONCERT_SEASONS_MAP = {
     "Koka Booth Field 2": "Live Nation Koka Booth Amphitheatre",
     "Michigan Lottery Amphitheatre at Freedom Hill": "Live Nation Michigan Lottery Amphitheatre",
     "Mountain Winery": "Live Nation Mountain Winery",
+    "Chateau Ste Michelle Winery": "Live Nation Chateau Ste Michelle Winery",
+    "Chateau Ste. Michelle Winery": "Live Nation Chateau Ste Michelle Winery",
     "Skyla Credit Union Amphitheatre at AvidXchange Music Factory": "Live Nation Skyla Credit Union Amp",
     "Vibrant Music Hall": "Live Nation Vibrant Music Hall",
     "Vina Robles Amphitheatre": "Live Nation Vina Robles Amphitheatre",
